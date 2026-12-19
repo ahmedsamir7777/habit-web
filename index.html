@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>عاداتي والريموت</title>
+<title>عاداتي</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0B0D10">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0B0D10;color:#F2F5F0;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding:16px 14px 96px}
+body{margin:0;background:#0B0D10;color:#F2F5F0;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding:16px 14px 32px}
 h1{font-size:30px;margin:6px 0 2px} .sub{color:#9AA79B;font-size:14px;margin-bottom:14px}
 .card{background:#1A1E24;border-radius:24px;padding:16px;margin:12px 0}
 .row{display:flex;align-items:center;gap:10px} .grow{flex:1}
@@ -28,20 +28,13 @@ input,select{background:#11161C;color:#fff;border:1px solid #333D49;border-radiu
 .muted{color:#9AA79B;font-size:13px}.grid7{display:flex;gap:6px;margin-top:10px}
 .cell{flex:1;height:26px;border-radius:8px;background:#262D36}.cell.on{background:#9BD189}.cell.today{outline:2px solid #9BD189}
 .bar{height:10px;background:#262D36;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#9BD189}
-nav{position:fixed;bottom:14px;right:14px;left:14px;background:#171C22;border:1px solid #2A333F;border-radius:26px;display:flex;padding:6px;z-index:9}
-nav button{flex:1;background:transparent;border-radius:20px}nav button.on{background:#9BD189;color:#10240F;font-weight:800}
-section{display:none}section.on{display:block}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.keys button{min-height:58px;font-size:17px}
-.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:14px auto}.dpad button{min-height:64px;font-size:20px}
-.warn{background:#3A2B14;border:1px solid #8A6420;color:#FFE1A8;border-radius:18px;padding:13px;line-height:1.7;font-size:14px}
-.ok{color:#9BD189}.bad{color:#FF9A9A}.plant{text-align:center}.plant svg{width:190px;height:190px}
+.plant{text-align:center}.plant svg{width:190px;height:190px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#1A1E24;border-radius:20px;padding:14px}.stat b{font-size:24px;display:block}
 dialog{background:#1A1E24;color:#fff;border:0;border-radius:24px;width:min(92vw,420px)}dialog::backdrop{background:rgba(0,0,0,.6)}
 label{font-size:13px;color:#9AA79B;display:block;margin:10px 0 5px}
 </style>
 </head>
 <body>
-<section id="tab-habits" class="on">
 <h1>عاداتي 🌱</h1><div class="sub" id="todayLabel"></div>
 <div class="card"><div class="row"><div class="grow"><b id="progressText">تقدم اليوم</b><div class="muted">كل يوم صغير بيكبّر النبتة</div></div><b id="progressPct">٠٪</b></div>
 <div class="bar" style="margin-top:12px"><i id="progressBar" style="width:0%"></i></div></div>
@@ -53,36 +46,8 @@ label{font-size:13px;color:#9AA79B;display:block;margin:10px 0 5px}
 <button style="margin-top:12px" onclick="renamePlant()">✏️ سمّي نبتتك</button></div>
 <div class="stats" id="stats"></div>
 <div class="card muted" style="line-height:1.8">نسخة الويب للآيفون: العادات والسلاسل والنبتة والإحصاءات شغالة وبياناتك محفوظة على موبايلك. الويدجت والتذكيرات وخلفية شاشة القفل مش متاحة من متصفح آيفون.<br>للتثبيت: افتح الصفحة في سفاري ← مشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية».</div>
-</section>
 
-<section id="tab-remote">
-<h1>ريموت سامسونج 📺</h1><div class="sub">لازم الموبايل والتلفزيون على نفس الواي فاي</div>
-<div class="warn">⚠️ تنبيه صريح: من صفحة ويب آمنة (https) سفاري غالبًا هيمنع الاتصال بالتلفزيون: الاتصال العادي ws محظور كمحتوى مختلط، والاتصال المشفر wss شهادته ذاتية من التلفزيون والمتصفح بيرفضها من غير زر تجاوز. الواجهة جاهزة للتجربة، ولو فشل الاتصال فالحل العملي تطبيق أندرويد أو وسيط على كمبيوتر في البيت.</div>
-<div class="card"><label>عنوان IP التلفزيون</label>
-<div class="row"><input id="tvIp" inputmode="decimal" placeholder="192.168.1.11" dir="ltr"><button class="green" onclick="connectTv()">اتصال</button></div>
-<div class="row" style="margin-top:10px"><span id="tvStatus" class="muted grow">غير متصل</span>
-<button onclick="forgetPairing()">مسح الاقتران</button></div>
-<div class="muted" style="margin-top:8px">أول اتصال: وافق على طلب الاقتران من شاشة التلفزيون. الـIP والاقتران بيتحفظوا على الموبايل.</div></div>
-<div class="keys">
-<button class="red" onclick="key('KEY_POWER')">⏻ تشغيل</button><button onclick="key('KEY_SOURCE')">المصدر</button><button onclick="key('KEY_MENU')">القائمة</button>
-<button onclick="key('KEY_VOLUP')">🔊 صوت +</button><button onclick="key('KEY_MUTE')">🔇 كتم</button><button onclick="key('KEY_CHUP')">قناة +</button>
-<button onclick="key('KEY_VOLDOWN')">🔉 صوت −</button><button onclick="key('KEY_HOME')">🏠 الرئيسية</button><button onclick="key('KEY_CHDOWN')">قناة −</button>
-</div>
-<div class="dpad"><span></span><button onclick="key('KEY_UP')">▲</button><span></span>
-<button onclick="key('KEY_RIGHT')">▶</button><button class="tonal" onclick="key('KEY_ENTER')"><b>موافق</b></button><button onclick="key('KEY_LEFT')">◀</button>
-<span></span><button onclick="key('KEY_DOWN')">▼</button><span></span></div>
-<div class="keys">
-<button onclick="key('KEY_RETURN')">↩ رجوع</button><button class="red" onclick="launchYouTube()">▶ يوتيوب</button><button onclick="key('KEY_EXIT')">فلاش ⚡️</button>
-</div>
-<div class="card"><b>اختصارات</b><div class="keys">
-<button onclick="freqShortcut()">📡 تردد</button><button onclick="key('KEY_EXIT')">فلاش ⚡️</button><button class="red" onclick="launchYouTube()">يوتيوب</button>
-<button onclick="key('KEY_MENU')">القائمة</button><button onclick="key('KEY_SOURCE')">المصدر</button><button onclick="key('KEY_HOME')">الرئيسية</button>
-</div><div class="muted">اختصار التردد ماشي على خطوات تلفزيون أحمد: قائمة ← تحت مرتين ← شمال ← تحت ٤ ← موافق ← موافق. ممكن يختلف على موديل تاني.</div></div>
-<div class="card"><b>الأرقام</b><div class="keys" id="nums"></div></div>
-</section>
 
-<nav><button id="nav-habits" class="on" onclick="showTab('habits')">🌱 عاداتي</button>
-<button id="nav-remote" onclick="showTab('remote')">📺 الريموت</button></nav>
 
 <dialog id="habitDlg"><h3 id="dlgTitle">عادة جديدة</h3>
 <label>اسم العادة</label><input id="hName" placeholder="شرب الماء">
@@ -99,9 +64,8 @@ const todayKey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padSta
 let state=JSON.parse(localStorage.getItem("ahmedWebV1")||"null")||{habits:[
  {id:1,name:"شرب الماء",emoji:"💧",color:"#7CC7E8",done:[]},
  {id:2,name:"تتبع المصروفات",emoji:"💰",color:"#F2C94C",done:[]}],
- plantName:"",lastStage:1,tvIp:"",tvToken:""};
+ plantName:"",lastStage:1};
 function save(){localStorage.setItem("ahmedWebV1",JSON.stringify(state))}
-function showTab(t){["habits","remote"].forEach(x=>{$("tab-"+x).classList.toggle("on",x===t);$("nav-"+x).classList.toggle("on",x===t)});window.scrollTo(0,0)}
 function streak(h){let s=0,d=new Date();if(!h.done.includes(todayKey(d)))d.setDate(d.getDate()-1);
  while(h.done.includes(todayKey(d))){s++;d.setDate(d.getDate()-1)}return s}
 function bestStreak(h){const set=new Set(h.done);let best=0;h.done.forEach(k=>{let s=0,d=new Date(k+"T12:00");
@@ -158,33 +122,6 @@ function saveHabit(){const name=$("hName").value.trim();if(!name)return alert("�
  $("habitDlg").close();render()}
 function deleteHabit(){if(confirm("تحذف العادة دي؟")){state.habits=state.habits.filter(x=>x.id!==editId);$("habitDlg").close();render()}}
 function renamePlant(){const n=prompt("سمّي نبتتك 🌱",state.plantName);if(n!==null){state.plantName=n.trim();render()}}
-/* Remote */
-let ws=null;
-$("nums").innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button onclick="key('KEY_${n}')">${n}</button>`).join("");
-$("tvIp").value=state.tvIp||"";
-$("tvIp").addEventListener("input",e=>{state.tvIp=e.target.value.trim();save()});
-function setStatus(t,cls){$("tvStatus").textContent=t;$("tvStatus").className=(cls||"muted")+" grow"}
-function connectTv(){const ip=$("tvIp").value.trim();if(!ip)return alert("اكتب IP التلفزيون");
- state.tvIp=ip;save();if(ws)try{ws.close()}catch(e){}
- const name=btoa("AhmedWebRemote");
- const url=`wss://${ip}:8002/api/v2/channels/samsung.remote.control?name=${name}`+(state.tvToken?`&token=${state.tvToken}`:"");
- setStatus("بيتصل… لو ظهر طلب على التلفزيون وافق عليه");
- try{ws=new WebSocket(url)}catch(e){setStatus("المتصفح منع الاتصال قبل ما يبدأ","bad");return}
- const timer=setTimeout(()=>{if(ws&&ws.readyState!==1)setStatus("الاتصال ما كملش. غالبًا سفاري رافض شهادة التلفزيون الذاتية، وده متوقع من صفحة https.","bad")},9000);
- ws.onopen=()=>{clearTimeout(timer);setStatus("متصل بالتلفزيون ✅","ok")};
- ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);
-   if(m.event==="ms.channel.connect"&&m.data&&m.data.token){state.tvToken=m.data.token;save();setStatus("اتقترن ومتصل ✅","ok")}
-   if(m.event==="ms.channel.unauthorized")setStatus("التلفزيون رفض الاقتران. امسح الاقتران وحاول ووافق من الشاشة.","bad")}catch(e){}};
- ws.onerror=()=>{clearTimeout(timer);setStatus("فشل الاتصال. غالبًا شهادة التلفزيون الذاتية مرفوضة في سفاري، أو الـIP/الشبكة غلط.","bad")};
- ws.onclose=()=>{if($("tvStatus").textContent.includes("متصل"))setStatus("انقطع الاتصال","bad")}}
-function send(obj){if(!ws||ws.readyState!==1){alert("مش متصل بالتلفزيون. دوس اتصال الأول.");return false}
- ws.send(JSON.stringify(obj));return true}
-function key(k){send({method:"ms.remote.control",params:{Cmd:"Click",DataOfCmd:k,Option:"false",TypeOfRemote:"SendRemoteKey"}})}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function freqShortcut(){for(const [k,ms] of [["KEY_MENU",1500],["KEY_DOWN",500],["KEY_DOWN",500],["KEY_LEFT",700],["KEY_DOWN",500],["KEY_DOWN",500],["KEY_DOWN",500],["KEY_DOWN",500],["KEY_ENTER",900]]){key(k);await sleep(ms)}key("KEY_ENTER")}
-function launchYouTube(){send({method:"ms.channel.emit",params:{event:"ed.apps.launch",to:"host",data:{appId:"111299001912",action_type:"DEEP_LINK"}}})}
-function forgetPairing(){state.tvToken="";save();if(ws)try{ws.close()}catch(e){}
- setStatus("اتمسح الاقتران القديم، والـIP محفوظ. دوس اتصال ووافق من التلفزيون.","ok")}
 render();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
