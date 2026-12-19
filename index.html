@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عاداتي والريموت</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="عاداتي">
+<meta name="theme-color" content="#0B0D10">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0B0D10;color:#F2F5F0;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding:16px 14px 96px}
+h1{font-size:30px;margin:6px 0 2px} .sub{color:#9AA79B;font-size:14px;margin-bottom:14px}
+.card{background:#1A1E24;border-radius:24px;padding:16px;margin:12px 0}
+.row{display:flex;align-items:center;gap:10px} .grow{flex:1}
+button{border:0;border-radius:16px;padding:13px 16px;font-size:16px;font-family:inherit;background:#262D36;color:#fff;cursor:pointer}
+button:active{transform:scale(.97)} .green{background:#9BD189;color:#10240F;font-weight:700}
+.red{background:#CC0000}.purple{background:#6D4AC8}.tonal{background:#3A4353}
+input,select{background:#11161C;color:#fff;border:1px solid #333D49;border-radius:14px;padding:12px;font-size:16px;font-family:inherit;width:100%}
+.habit{display:flex;align-items:center;gap:12px;background:#1A1E24;border-radius:22px;padding:14px;margin:10px 0}
+.emoji{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#243020;flex:none}
+.check{width:48px;height:48px;border-radius:50%;flex:none;font-size:22px;background:#262D36}
+.check.done{background:#9BD189;color:#10240F}
+.chip{display:inline-block;background:#243020;color:#BFE3AE;border-radius:999px;padding:3px 10px;font-size:12px;margin-top:4px}
+.muted{color:#9AA79B;font-size:13px}.grid7{display:flex;gap:6px;margin-top:10px}
+.cell{flex:1;height:26px;border-radius:8px;background:#262D36}.cell.on{background:#9BD189}.cell.today{outline:2px solid #9BD189}
+.bar{height:10px;background:#262D36;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#9BD189}
+nav{position:fixed;bottom:14px;right:14px;left:14px;background:#171C22;border:1px solid #2A333F;border-radius:26px;display:flex;padding:6px;z-index:9}
+nav button{flex:1;background:transparent;border-radius:20px}nav button.on{background:#9BD189;color:#10240F;font-weight:800}
+section{display:none}section.on{display:block}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.keys button{min-height:58px;font-size:17px}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:14px auto}.dpad button{min-height:64px;font-size:20px}
+.warn{background:#3A2B14;border:1px solid #8A6420;color:#FFE1A8;border-radius:18px;padding:13px;line-height:1.7;font-size:14px}
+.ok{color:#9BD189}.bad{color:#FF9A9A}.plant{text-align:center}.plant svg{width:190px;height:190px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#1A1E24;border-radius:20px;padding:14px}.stat b{font-size:24px;display:block}
+dialog{background:#1A1E24;color:#fff;border:0;border-radius:24px;width:min(92vw,420px)}dialog::backdrop{background:rgba(0,0,0,.6)}
+label{font-size:13px;color:#9AA79B;display:block;margin:10px 0 5px}
+</style>
+</head>
+<body>
+<section id="tab-habits" class="on">
+<h1>عاداتي 🌱</h1><div class="sub" id="todayLabel"></div>
+<div class="card"><div class="row"><div class="grow"><b id="progressText">تقدم اليوم</b><div class="muted">كل يوم صغير بيكبّر النبتة</div></div><b id="progressPct">٠٪</b></div>
+<div class="bar" style="margin-top:12px"><i id="progressBar" style="width:0%"></i></div></div>
+<div id="habitList"></div>
+<button class="green" style="width:100%" onclick="openHabit()">＋ إضافة عادة</button>
+<div class="card plant"><div id="plantSvg"></div><h2 id="plantNameLabel" style="margin:4px"></h2>
+<div class="muted" id="plantStage"></div><div class="bar" style="margin:12px 0"><i id="plantBar"></i></div>
+<div class="muted" id="plantNext"></div>
+<button style="margin-top:12px" onclick="renamePlant()">✏️ سمّي نبتتك</button></div>
+<div class="stats" id="stats"></div>
+<div class="card muted" style="line-height:1.8">نسخة الويب للآيفون: العادات والسلاسل والنبتة والإحصاءات شغالة وبياناتك محفوظة على موبايلك. الويدجت والتذكيرات وخلفية شاشة القفل مش متاحة من متصفح آيفون.<br>للتثبيت: افتح الصفحة في سفاري ← مشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية».</div>
+</section>
+
+<section id="tab-remote">
+<h1>ريموت سامسونج 📺</h1><div class="sub">لازم الموبايل والتلفزيون على نفس الواي فاي</div>
+<div class="warn">⚠️ تنبيه صريح: من صفحة ويب آمنة (https) سفاري غالبًا هيمنع الاتصال بالتلفزيون: الاتصال العادي ws محظور كمحتوى مختلط، والاتصال المشفر wss شهادته ذاتية من التلفزيون والمتصفح بيرفضها من غير زر تجاوز. الواجهة جاهزة للتجربة، ولو فشل الاتصال فالحل العملي تطبيق أندرويد أو وسيط على كمبيوتر في البيت.</div>
+<div class="card"><label>عنوان IP التلفزيون</label>
+<div class="row"><input id="tvIp" inputmode="decimal" placeholder="192.168.1.11" dir="ltr"><button class="green" onclick="connectTv()">اتصال</button></div>
+<div class="row" style="margin-top:10px"><span id="tvStatus" class="muted grow">غير متصل</span>
+<button onclick="forgetPairing()">مسح الاقتران</button></div>
+<div class="muted" style="margin-top:8px">أول اتصال: وافق على طلب الاقتران من شاشة التلفزيون. الـIP والاقتران بيتحفظوا على الموبايل.</div></div>
+<div class="keys">
+<button class="red" onclick="key('KEY_POWER')">⏻ تشغيل</button><button onclick="key('KEY_SOURCE')">المصدر</button><button onclick="key('KEY_MENU')">القائمة</button>
+<button onclick="key('KEY_VOLUP')">🔊 صوت +</button><button onclick="key('KEY_MUTE')">🔇 كتم</button><button onclick="key('KEY_CHUP')">قناة +</button>
+<button onclick="key('KEY_VOLDOWN')">🔉 صوت −</button><button onclick="key('KEY_HOME')">🏠 الرئيسية</button><button onclick="key('KEY_CHDOWN')">قناة −</button>
+</div>
+<div class="dpad"><span></span><button onclick="key('KEY_UP')">▲</button><span></span>
+<button onclick="key('KEY_RIGHT')">▶</button><button class="tonal" onclick="key('KEY_ENTER')"><b>موافق</b></button><button onclick="key('KEY_LEFT')">◀</button>
+<span></span><button onclick="key('KEY_DOWN')">▼</button><span></span></div>
+<div class="keys">
+<button onclick="key('KEY_RETURN')">↩ رجوع</button><button class="red" onclick="launchYouTube()">▶ يوتيوب</button><button onclick="key('KEY_EXIT')">فلاش ⚡️</button>
+</div>
+<div class="card"><b>اختصارات</b><div class="keys">
+<button onclick="freqShortcut()">📡 تردد</button><button onclick="key('KEY_EXIT')">فلاش ⚡️</button><button class="red" onclick="launchYouTube()">يوتيوب</button>
+<button onclick="key('KEY_MENU')">القائمة</button><button onclick="key('KEY_SOURCE')">المصدر</button><button onclick="key('KEY_HOME')">الرئيسية</button>
+</div><div class="muted">اختصار التردد ماشي على خطوات تلفزيون أحمد: قائمة ← تحت مرتين ← شمال ← تحت ٤ ← موافق ← موافق. ممكن يختلف على موديل تاني.</div></div>
+<div class="card"><b>الأرقام</b><div class="keys" id="nums"></div></div>
+</section>
+
+<nav><button id="nav-habits" class="on" onclick="showTab('habits')">🌱 عاداتي</button>
+<button id="nav-remote" onclick="showTab('remote')">📺 الريموت</button></nav>
+
+<dialog id="habitDlg"><h3 id="dlgTitle">عادة جديدة</h3>
+<label>اسم العادة</label><input id="hName" placeholder="شرب الماء">
+<label>أيقونة (إيموجي)</label><input id="hEmoji" value="⭐" maxlength="4">
+<label>اللون</label><input id="hColor" type="color" value="#9BD189" style="height:48px">
+<div class="row" style="margin-top:16px"><button class="green grow" onclick="saveHabit()">حفظ</button>
+<button class="grow" onclick="habitDlg.close()">إلغاء</button></div>
+<button id="delBtn" class="red" style="width:100%;margin-top:10px;display:none" onclick="deleteHabit()">حذف العادة</button></dialog>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const todayKey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let state=JSON.parse(localStorage.getItem("ahmedWebV1")||"null")||{habits:[
+ {id:1,name:"شرب الماء",emoji:"💧",color:"#7CC7E8",done:[]},
+ {id:2,name:"تتبع المصروفات",emoji:"💰",color:"#F2C94C",done:[]}],
+ plantName:"",lastStage:1,tvIp:"",tvToken:""};
+function save(){localStorage.setItem("ahmedWebV1",JSON.stringify(state))}
+function showTab(t){["habits","remote"].forEach(x=>{$("tab-"+x).classList.toggle("on",x===t);$("nav-"+x).classList.toggle("on",x===t)});window.scrollTo(0,0)}
+function streak(h){let s=0,d=new Date();if(!h.done.includes(todayKey(d)))d.setDate(d.getDate()-1);
+ while(h.done.includes(todayKey(d))){s++;d.setDate(d.getDate()-1)}return s}
+function bestStreak(h){const set=new Set(h.done);let best=0;h.done.forEach(k=>{let s=0,d=new Date(k+"T12:00");
+ while(set.has(todayKey(d))){s++;d.setDate(d.getDate()+1)}best=Math.max(best,s)});return best}
+const stages=["بذرة عادية","برعم طالع من البذرة","شتلة صغيرة بورقتين","نبتة صغيرة بساق أطول","نبتة بفروع وورق أكتر","شجيرة خضرا","شجرة صغيرة بجذع واضح","شجرة متوسطة بفروع كتير","شجرة كبيرة","شجرة مكتملة النمو بثمار وورد"];
+const stageMsgs=["","طلّعت برعم صغير من البذرة","بقت شتلة بورقتين","ساقها طالت ووقفت على حيلها","طلّعت فروع وورق أكتر","بقت شجيرة خضرا","بقى ليها جذع واضح","فروعها كترت وكبرت","بقت شجرة كبيرة","اكتمل نموها وطلّعت ثمار وورد"];
+function xp(){return state.habits.reduce((a,h)=>a+h.done.length*10,0)}
+function plantSVG(stage){const g=stage/10,trunk=8+g*26,canopy=stage>=6?34+g*62:0,leaf=stage>=2?16+g*30:0;
+ let leaves="";if(stage>=2){leaves=`<path d="M100 108 C ${100-leaf} ${92-leaf} ${92-leaf} ${70-leaf*.4} ${78-leaf*.7} ${58-leaf*.5} C ${96-leaf*.2} ${62} 102 84 100 108" fill="#9BD189"/>
+ <path d="M100 104 C ${104+leaf} ${86-leaf} ${116+leaf} ${72-leaf*.3} ${132+leaf*.6} ${66-leaf*.4} C ${118+leaf*.2} ${88} 106 96 100 104" fill="#7FBF6A"/>`}
+ let crown=canopy?`<circle cx="100" cy="${92-canopy*.55}" r="${canopy*.62}" fill="#5FA84F"/><circle cx="${100-canopy*.5}" cy="${104-canopy*.35}" r="${canopy*.42}" fill="#74BE62"/><circle cx="${100+canopy*.5}" cy="${104-canopy*.35}" r="${canopy*.42}" fill="#74BE62"/>`:"";
+ let fruit=stage>=9?`<circle cx="76" cy="52" r="6" fill="#E85D5D"/><circle cx="122" cy="44" r="6" fill="#F2C94C"/><circle cx="104" cy="74" r="6" fill="#E85D5D"/><circle cx="88" cy="34" r="5" fill="#FF9EC6"/>`:"";
+ const seed=stage<=3?`<path d="M100 128 C82 128 74 146 78 162 C82 178 118 178 122 162 C126 146 118 128 100 128Z" fill="#D9A05B"/>`:"";
+ const stem=stage>=2?`<path d="M100 150 C100 ${128-g*30} 104 ${112-g*24} 108 ${96-g*18}" stroke="${stage>=6?"#7A5230":"#7FBF6A"}" stroke-width="${trunk*.55}" fill="none" stroke-linecap="round"/>`:"";
+ return `<svg viewBox="0 0 200 200" role="img" aria-label="النبتة"><ellipse cx="100" cy="176" rx="58" ry="13" fill="#3B2A1C"/>${crown}${stem}${leaves}${seed}${fruit}</svg>`}
+function render(){const t=todayKey();
+ $("todayLabel").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const doneToday=state.habits.filter(h=>h.done.includes(t)).length;
+ const pct=state.habits.length?Math.round(doneToday/state.habits.length*100):0;
+ $("progressText").textContent=`تقدم اليوم: ${doneToday} من ${state.habits.length}`;
+ $("progressPct").textContent=pct+"٪";$("progressBar").style.width=pct+"%";
+ $("habitList").innerHTML=state.habits.map(h=>{const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);
+   return `<div class="cell ${h.done.includes(todayKey(d))?"on":""} ${i===6?"today":""}" title="${todayKey(d)}"></div>`}).join("");
+  return `<div class="habit"><div class="emoji" style="background:${h.color}33">${h.emoji}</div>
+  <div class="grow" onclick="openHabit(${h.id})"><b>${h.name}</b><br><span class="chip">يومي</span>
+  <span class="muted"> 🔥 ${streak(h)} يوم · إجمالي ${h.done.length}</span><div class="grid7">${week}</div></div>
+  <button class="check ${h.done.includes(t)?"done":""}" onclick="toggleHabit(${h.id})">${h.done.includes(t)?"✓":"○"}</button></div>`}).join("")
+  ||'<div class="card muted">لسه مفيش عادات. دوس «إضافة عادة» وابدأ 🌱</div>';
+ const X=xp(),stage=Math.min(10,Math.floor(X/100)+1),inStage=X%100;
+ $("plantSvg").innerHTML=plantSVG(stage);
+ $("plantNameLabel").textContent=state.plantName||"نبتتك";
+ $("plantStage").textContent=`المرحلة ${stage} من ١٠ · ${stages[stage-1]} · ${X} نقطة خبرة`;
+ $("plantBar").style.width=(stage>=10?100:inStage)+"%";
+ $("plantNext").textContent=stage>=10?"وصلت لأعلى مرحلة 🌳":`فاضل ${100-inStage} نقطة على المرحلة الجاية`;
+ if(stage>state.lastStage&&state.plantName){alert(`🌱 مبروك! نبتتك (${state.plantName}) ${stageMsgs[stage-1]}`)}
+ state.lastStage=stage;
+ const total=state.habits.reduce((a,h)=>a+h.done.length,0);
+ const best=state.habits.reduce((a,h)=>Math.max(a,bestStreak(h)),0);
+ $("stats").innerHTML=`<div class="stat"><span class="muted">🧵 العادات النشطة</span><b>${state.habits.length}</b></div>
+ <div class="stat"><span class="muted">✅ إجمالي الإنجازات</span><b>${total}</b></div>
+ <div class="stat"><span class="muted">🔥 أفضل سلسلة</span><b>${best} يوم</b></div>
+ <div class="stat"><span class="muted">⭐ نقاط الخبرة</span><b>${X}</b></div>`;
+ save()}
+function toggleHabit(id){const h=state.habits.find(x=>x.id===id),t=todayKey();
+ h.done=h.done.includes(t)?h.done.filter(x=>x!==t):[...h.done,t];render()}
+let editId=null;
+function openHabit(id){editId=id||null;const h=state.habits.find(x=>x.id===id);
+ $("dlgTitle").textContent=h?"تعديل العادة":"عادة جديدة";$("hName").value=h?h.name:"";
+ $("hEmoji").value=h?h.emoji:"⭐";$("hColor").value=h?h.color:"#9BD189";
+ $("delBtn").style.display=h?"block":"none";$("habitDlg").showModal()}
+function saveHabit(){const name=$("hName").value.trim();if(!name)return alert("اكتب اسم العادة");
+ if(editId){Object.assign(state.habits.find(x=>x.id===editId),{name,emoji:$("hEmoji").value||"⭐",color:$("hColor").value})}
+ else state.habits.push({id:Date.now(),name,emoji:$("hEmoji").value||"⭐",color:$("hColor").value,done:[]});
+ $("habitDlg").close();render()}
+function deleteHabit(){if(confirm("تحذف العادة دي؟")){state.habits=state.habits.filter(x=>x.id!==editId);$("habitDlg").close();render()}}
+function renamePlant(){const n=prompt("سمّي نبتتك 🌱",state.plantName);if(n!==null){state.plantName=n.trim();render()}}
+/* Remote */
+let ws=null;
+$("nums").innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button onclick="key('KEY_${n}')">${n}</button>`).join("");
+$("tvIp").value=state.tvIp||"";
+$("tvIp").addEventListener("input",e=>{state.tvIp=e.target.value.trim();save()});
+function setStatus(t,cls){$("tvStatus").textContent=t;$("tvStatus").className=(cls||"muted")+" grow"}
+function connectTv(){const ip=$("tvIp").value.trim();if(!ip)return alert("اكتب IP التلفزيون");
+ state.tvIp=ip;save();if(ws)try{ws.close()}catch(e){}
+ const name=btoa("AhmedWebRemote");
+ const url=`wss://${ip}:8002/api/v2/channels/samsung.remote.control?name=${name}`+(state.tvToken?`&token=${state.tvToken}`:"");
+ setStatus("بيتصل… لو ظهر طلب على التلفزيون وافق عليه");
+ try{ws=new WebSocket(url)}catch(e){setStatus("المتصفح منع الاتصال قبل ما يبدأ","bad");return}
+ const timer=setTimeout(()=>{if(ws&&ws.readyState!==1)setStatus("الاتصال ما كملش. غالبًا سفاري رافض شهادة التلفزيون الذاتية، وده متوقع من صفحة https.","bad")},9000);
+ ws.onopen=()=>{clearTimeout(timer);setStatus("متصل بالتلفزيون ✅","ok")};
+ ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);
+   if(m.event==="ms.channel.connect"&&m.data&&m.data.token){state.tvToken=m.data.token;save();setStatus("اتقترن ومتصل ✅","ok")}
+   if(m.event==="ms.channel.unauthorized")setStatus("التلفزيون رفض الاقتران. امسح الاقتران وحاول ووافق من الشاشة.","bad")}catch(e){}};
+ ws.onerror=()=>{clearTimeout(timer);setStatus("فشل الاتصال. غالبًا شهادة التلفزيون الذاتية مرفوضة في سفاري، أو الـIP/الشبكة غلط.","bad")};
+ ws.onclose=()=>{if($("tvStatus").textContent.includes("متصل"))setStatus("انقطع الاتصال","bad")}}
+function send(obj){if(!ws||ws.readyState!==1){alert("مش متصل بالتلفزيون. دوس اتصال الأول.");return false}
+ ws.send(JSON.stringify(obj));return true}
+function key(k){send({method:"ms.remote.control",params:{Cmd:"Click",DataOfCmd:k,Option:"false",TypeOfRemote:"SendRemoteKey"}})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function freqShortcut(){for(const [k,ms] of [["KEY_MENU",1500],["KEY_DOWN",500],["KEY_DOWN",500],["KEY_LEFT",700],["KEY_DOWN",500],["KEY_DOWN",500],["KEY_DOWN",500],["KEY_DOWN",500],["KEY_ENTER",900]]){key(k);await sleep(ms)}key("KEY_ENTER")}
+function launchYouTube(){send({method:"ms.channel.emit",params:{event:"ed.apps.launch",to:"host",data:{appId:"111299001912",action_type:"DEEP_LINK"}}})}
+function forgetPairing(){state.tvToken="";save();if(ws)try{ws.close()}catch(e){}
+ setStatus("اتمسح الاقتران القديم، والـIP محفوظ. دوس اتصال ووافق من التلفزيون.","ok")}
+render();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
